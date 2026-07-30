@@ -58,3 +58,27 @@ async def analyze_resume(request: AnalysisRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Analysis failed: {str(e)}"
         )
+
+from fastapi.responses import StreamingResponse
+import io
+from services.pdf_generator import generate_pdf_report
+
+class PDFDownloadRequest(BaseModel):
+    analysis: dict
+    filename: str
+
+@router.post("/download-pdf")
+async def download_pdf(request: PDFDownloadRequest):
+    try:
+        pdf_bytes = generate_pdf_report(request.analysis, request.filename)
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=ats_report.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate PDF: {str(e)}"
+        )
+

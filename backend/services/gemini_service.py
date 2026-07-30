@@ -81,11 +81,22 @@ def analyze_resume_with_gemini(resume_text: str, job_description: str) -> dict:
             raise MalformedResponseError(f"Failed to parse JSON response: {str(e)}")
 
     # Ensure required schema fields exist with defaults
-    required_keys = ["ats_score", "strengths", "missing_skills", "suggestions", "interview_questions"]
+    required_keys = [
+        "ats_score", 
+        "professional_summary", 
+        "strengths", 
+        "matched_skills", 
+        "missing_skills", 
+        "ats_explanation", 
+        "suggestions", 
+        "interview_questions"
+    ]
     for key in required_keys:
         if key not in data:
             if key == "ats_score":
                 data[key] = 0
+            elif key in ["professional_summary", "ats_explanation"]:
+                data[key] = ""
             else:
                 data[key] = []
 

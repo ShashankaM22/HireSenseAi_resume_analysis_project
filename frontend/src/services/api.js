@@ -32,4 +32,23 @@ export const analyzeResume = async (resumeText, jobDescription) => {
   return response.data;
 };
 
+export const downloadPdfReport = async (analysis, filename) => {
+  const response = await api.post('/download-pdf', {
+    analysis,
+    filename,
+  }, {
+    responseType: 'blob',
+  });
+  
+  const blob = new Blob([response.data], { type: 'application/pdf' });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `HireSense_ATS_Report_${filename.replace(/\.[^/.]+$/, "")}.pdf`);
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
+
 export default api;
